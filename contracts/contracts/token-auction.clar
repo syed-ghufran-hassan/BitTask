@@ -159,6 +159,20 @@
         
         ;; Transfer bid amount to contract
         (try! (stx-transfer? bid-amount tx-sender (as-contract tx-sender)))
+
+        ;; Emit outbid event if there was a previous bidder
+(match (get highest-bidder auction)
+    previous-bidder (print {
+        event: "outbid",
+        auction-id: auction-id,
+        previous-bidder: previous-bidder,
+        previous-bid: (get current-bid auction),
+        new-bidder: tx-sender,
+        new-bid: bid-amount,
+        bid-time: stacks-block-height
+    })
+    true
+)
         
         ;; Refund previous highest bidder if exists
         (match (get highest-bidder auction)
